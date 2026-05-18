@@ -79,7 +79,7 @@ function AdminDashboard() {
       handleSheetClose();
       fetchPending();
     } else {
-      toast({ title: "Couldn't approve — try again", variant: "destructive" });
+      toast({ title: "Couldn't approve, try again", variant: "destructive" });
     }
     setIsActing(false);
   }
@@ -92,7 +92,7 @@ function AdminDashboard() {
       handleSheetClose();
       fetchPending();
     } else {
-      toast({ title: "Couldn't delete — try again", variant: "destructive" });
+      toast({ title: "Couldn't delete, try again", variant: "destructive" });
     }
     setIsActing(false);
   }

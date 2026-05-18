@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getAllMechanics } from "../services/mechanicServices";
 import Fuse from "fuse.js";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Wrench, X } from "lucide-react";
+import { Search, Sparkles, Wrench, X } from "lucide-react";
 
 function SkeletonGrid() {
   return (
@@ -47,10 +48,20 @@ function SkeletonGrid() {
 
 function MechanicsList() {
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [mechanics, setMechanics] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [availability, setAvailability] = useState("all");
+
+  const diagnosedServices = useMemo(() => {
+    const raw = searchParams.get("services");
+    if (!raw) return [];
+    return raw
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }, [searchParams]);
 
   useEffect(() => {
     async function fetchMechanics() {
@@ -75,21 +86,62 @@ function MechanicsList() {
     [mechanics],
   );
 
+  const servicesFuse = useMemo(
+    () =>
+      new Fuse(mechanics, {
+        keys: ["servicesOffered"],
+        threshold: 0.4,
+      }),
+    [mechanics],
+  );
+
   const filtered = useMemo(() => {
     let results = searchTerm
       ? fuse.search(searchTerm).map((r) => r.item)
       : mechanics;
+
+    if (diagnosedServices.length > 0) {
+      const matchedIds = new Set();
+      for (const tag of diagnosedServices) {
+        servicesFuse.search(tag).forEach((r) => matchedIds.add(r.item.id));
+      }
+      results = results.filter((m) => matchedIds.has(m.id));
+    }
+
     if (availability === "available")
       results = results.filter((m) => m.available);
     if (availability === "unavailable")
       results = results.filter((m) => !m.available);
     return results;
-  }, [searchTerm, availability, mechanics, fuse]);
+  }, [
+    searchTerm,
+    availability,
+    mechanics,
+    fuse,
+    diagnosedServices,
+    servicesFuse,
+  ]);
 
-  const isFiltered = searchTerm || availability !== "all";
+  const isFiltered =
+    searchTerm || availability !== "all" || diagnosedServices.length > 0;
+
+  const removeDiagnosedService = (tag) => {
+    const next = diagnosedServices.filter((s) => s !== tag);
+    if (next.length === 0) {
+      searchParams.delete("services");
+    } else {
+      searchParams.set("services", next.join(","));
+    }
+    setSearchParams(searchParams, { replace: true });
+  };
+
   const clearFilters = () => {
     setSearchTerm("");
     setAvailability("all");
+    if (searchParams.has("services")) {
+      searchParams.delete("services");
+      setSearchParams(searchParams, { replace: true });
+    }
   };
 
   return (
@@ -147,11 +199,49 @@ function MechanicsList() {
         </div>
       </div>
 
-      {/* conent */}
+      {/* content */}
       <div className="mx-auto max-w-6xl px-4 py-6">
+        {/* AI disgnosis banner */}
+        {diagnosedServices.length > 0 && !isLoading && (
+          <div className="mb-5 rounded-xl border border-primary/30 bg-primary/8 backdrop-blur-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 border border-primary/25">
+                <Sparkles className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold leading-tight">
+                  Filtered by your AI diagnosis
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Mechanics offering these services
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 flex-1 sm:justify-end">
+              {diagnosedServices.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="outline"
+                  className="border-primary/40 bg-primary/10 text-primary text-xs font-normal pr-1 gap-1"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => removeDiagnosedService(tag)}
+                    className="ml-0.5 rounded-sm text-primary/70 hover:text-primary transition-colors focus:outline-none"
+                    aria-label={`Remove ${tag} filter`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* active filter  */}
         {isFiltered && !isLoading && (
-          <div className="flex items-center gap-2 mb-5">
+          <div className="flex items-center gap-2 mb-5 flex-wrap">
             <span className="text-xs text-muted-foreground">
               {filtered.length} result{filtered.length !== 1 ? "s" : ""}
             </span>
@@ -186,9 +276,11 @@ function MechanicsList() {
             </div>
             <h3 className="font-semibold mb-1">No mechanics found</h3>
             <p className="text-muted-foreground text-sm max-w-xs">
-              {searchTerm
-                ? `No results for "${searchTerm}". Try a different name, location, or service.`
-                : "No mechanics match the current filter."}
+              {diagnosedServices.length > 0
+                ? "No mechanics in the directory offer these services yet. Try removing some tags or recommending a mechanic."
+                : searchTerm
+                  ? `No results for "${searchTerm}". Try a different name, location, or service.`
+                  : "No mechanics match the current filter."}
             </p>
           </div>
         )}

@@ -1,8 +1,28 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { openDiagnose } from "../redux/uiSlice";
+import { useToast } from "@/hooks/use-toast";
 
 function Home() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const user = useSelector((s) => s.auth.user);
+
+  const handleDiagnose = () => {
+    if (!user) {
+      toast({
+        title: "Login to use AI diagnosis",
+        variant: "destructive",
+      });
+      navigate("/login");
+      return;
+    }
+    dispatch(openDiagnose());
+  };
+
   return (
     <main className="relative min-h-[calc(100vh-3.5rem)] w-full overflow-hidden">
       {/* background image */}
@@ -42,6 +62,16 @@ function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
+          {/* diagnose with ai button */}
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={handleDiagnose}
+            className="h-12 px-8 text-base gap-2 border-primary/40 bg-primary/10 text-white hover:bg-primary/20 hover:text-white hover:border-primary/60 backdrop-blur-sm"
+          >
+            <Sparkles className="h-4 w-4 text-primary" />
+            Diagnose with AI
+          </Button>
           {/* add a mechanic button */}
           <Button
             size="lg"
@@ -61,6 +91,7 @@ function Home() {
             "Admin Review System",
             "Role-based Access",
             "Fuzzy Search",
+            "AI Diagnosis",
           ].map((feature) => (
             <span
               key={feature}

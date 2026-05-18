@@ -1,8 +1,9 @@
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { logoutUser } from "../firebase/authHelpers";
 import { clearUser } from "../redux/authSlice";
-import { Menu, Wrench } from "lucide-react";
+import { openDiagnose } from "../redux/uiSlice";
+import { Menu, Sparkles, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -11,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 function Navbar() {
   const user = useSelector((state) => state.auth.user);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const handleLogout = async () => {
     try {
@@ -20,6 +22,18 @@ function Navbar() {
     } catch (err) {
       console.log("error while logging out:", err.message);
     }
+  };
+
+  const handleDiagnose = () => {
+    if (!user) {
+      toast({
+        title: "Login to use AI diagnosis",
+        variant: "destructive",
+      });
+      navigate("/login");
+      return;
+    }
+    dispatch(openDiagnose());
   };
 
   return (
@@ -40,6 +54,14 @@ function Navbar() {
           <Button variant="ghost" asChild>
             <Link to="/recommend">Add a Mechanic</Link>
           </Button>
+          <Button
+            variant="ghost"
+            className="gap-1.5"
+            onClick={handleDiagnose}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Diagnose
+          </Button>
           {user?.role == "admin" && (
             <Button variant="ghost" className="justify-start" asChild>
               <Link to="/admin">Admin Dashboard</Link>
@@ -50,7 +72,7 @@ function Navbar() {
         {user ? (
           <div className="hidden md:flex items-center gap-3">
             <span className="hidden md:inline text-sm text-muted-foreground truncate max-w-[160px]">
-              {user.displayName || user.email}
+              {user.userName || user.email}
             </span>
 
             <Button variant="destructive" size="sm" onClick={handleLogout}>
@@ -86,6 +108,14 @@ function Navbar() {
                 </Button>
                 <Button variant="ghost" className="justify-start" asChild>
                   <Link to="/recommend">Add a Mechanic</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="justify-start gap-2"
+                  onClick={handleDiagnose}
+                >
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  Diagnose
                 </Button>
                 {user?.role == "admin" && (
                   <Button variant="ghost" className="justify-start" asChild>

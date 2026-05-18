@@ -7,16 +7,6 @@ import { MapPin, ChevronRight } from "lucide-react";
 const MAX_VISIBLE_SERVICES = 3;
 
 export function MechanicCard({ mechanic }) {
-  // initials for now, will add avatar uploads later
-  const initials = mechanic.name
-    ? mechanic.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
-    : "MC";
-
   const services = mechanic.servicesOffered || [];
   const visibleServices = services.slice(0, MAX_VISIBLE_SERVICES);
   const extraCount = services.length - MAX_VISIBLE_SERVICES;
@@ -29,7 +19,7 @@ export function MechanicCard({ mechanic }) {
           <div className="flex items-start gap-3">
             <Avatar className="h-11 w-11 rounded-lg border border-border shrink-0">
               <AvatarFallback className="rounded-lg bg-primary/15 text-primary font-semibold text-sm">
-                {initials}
+                MC
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">

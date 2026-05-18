@@ -20,6 +20,7 @@ import { AdminRoute } from "./components/AdminRoute";
 import { NotAuthorized } from "./components/NotAuthorized";
 import { LoadScript } from "@react-google-maps/api";
 import { Wrench } from "lucide-react";
+import { DiagnoseDialog } from "./components/DiagnoseDialog";
 function App() {
   const dispatch = useDispatch();
   useEffect(() => {
@@ -58,6 +59,7 @@ function App() {
     <>
       <LoadScript googleMapsApiKey={mapApi} libraries={["places"]}>
         <Navbar />
+        <DiagnoseDialog />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route
