@@ -46,7 +46,7 @@ export async function addMechanicRating(
   userId,
   userName,
   rating,
-  review
+  review,
 ) {
   const ratingRef = doc(db, "mechanics", mechanicId, "ratings", userId); // ref, again, is a reference to a doc.
   await setDoc(ratingRef, {
@@ -138,13 +138,11 @@ export const createUserDoc = async (user) => {
       id: user.uid,
       email: user.email,
       userName: user.displayName || user.email || "Anonymous",
-      role: "user", // default role
+      role: "user",
     };
 
     await setDoc(userRef, userData);
     return userData;
   }
   return userSnap.data();
-
-  return userSnap.data(); // return existing user
 };

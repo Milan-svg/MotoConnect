@@ -1,4 +1,3 @@
-// components/MechanicMap.js
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -18,9 +17,9 @@ export function MechanicMap({
   return (
     <MapContainer
       center={[lat, lng]}
-      zoom={13}
+      zoom={14}
       scrollWheelZoom={false}
-      className="w-full h-96 rounded-xl z-10"
+      className="w-full h-80 rounded-xl z-10 border border-border"
     >
       <TileLayer
         attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a>'

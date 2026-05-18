@@ -1,4 +1,7 @@
 @import "leaflet/dist/leaflet.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,7 +11,86 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-webkit-textfield-decoration-container {
   display: none !important;
 }
-
 input[type="password"]::-webkit-clear-button {
   display: none;
+}
+
+@layer base {
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Inter Variable', sans-serif;
+  }
+
+  /* ── DARK ONLY ─────────────────────────────────────────────────────────────
+     Night workshop: neutral charcoal + copper hardware accent.
+     All surface tokens use near-zero chroma so copper is the only hue —
+     no blue bleed from the background into borders and badge surfaces.
+  ──────────────────────────────────────────────────────────────────────────── */
+  :root {
+    /* Near-neutral dark — tiny warm tint, no blue */
+    --background:             oklch(0.10 0.003 50);
+    --foreground:             oklch(0.94 0.007 65);
+
+    --card:                   oklch(0.15 0.004 50);
+    --card-foreground:        oklch(0.94 0.007 65);
+
+    --popover:                oklch(0.15 0.004 50);
+    --popover-foreground:     oklch(0.94 0.007 65);
+
+    /* Primary — copper/bronze */
+    --primary:                oklch(0.67 0.12 38);
+    --primary-foreground:     oklch(0.09 0.015 55);
+
+    /* Secondary — neutral dark surface, no blue cast on badges */
+    --secondary:              oklch(0.21 0.005 50);
+    --secondary-foreground:   oklch(0.82 0.005 60);
+
+    --muted:                  oklch(0.19 0.003 50);
+    --muted-foreground:       oklch(0.56 0.006 50);
+
+    /* Accent — deep copper wash */
+    --accent:                 oklch(0.20 0.035 38);
+    --accent-foreground:      oklch(0.67 0.12 38);
+
+    --destructive:            oklch(0.63 0.22 25);
+    --destructive-foreground: oklch(0.98 0.004 25);
+
+    --border:                 oklch(1 0 0 / 10%);
+    --input:                  oklch(1 0 0 / 13%);
+    --ring:                   oklch(0.67 0.12 38);
+
+    --chart-1:                oklch(0.67 0.12 38);
+    --chart-2:                oklch(0.56 0.12 240);
+    --chart-3:                oklch(0.63 0.22 25);
+    --chart-4:                oklch(0.63 0.15 145);
+    --chart-5:                oklch(0.56 0.14 290);
+
+    --radius: 0.625rem;
+
+    --sidebar:                        oklch(0.12 0.003 50);
+    --sidebar-foreground:             oklch(0.94 0.007 65);
+    --sidebar-primary:                oklch(0.67 0.12 38);
+    --sidebar-primary-foreground:     oklch(0.09 0.015 55);
+    --sidebar-accent:                 oklch(0.20 0.035 38);
+    --sidebar-accent-foreground:      oklch(0.67 0.12 38);
+    --sidebar-border:                 oklch(1 0 0 / 10%);
+    --sidebar-ring:                   oklch(0.67 0.12 38);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Dot grid texture — adds physical depth to plain-background pages.
+       Pages with full-bleed background images (Home, Login, etc.) cover this
+       with absolute-positioned divs so it doesn't show through there. */
+    background-image: radial-gradient(circle at 1px 1px, oklch(1 0 0 / 0.055) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+
+  html {
+    @apply font-sans;
+  }
 }

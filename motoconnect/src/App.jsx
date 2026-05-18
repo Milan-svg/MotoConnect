@@ -1,5 +1,5 @@
 import "./App.css";
-import Login from "./pages/login";
+import Login from "./pages/Login";
 import Navbar from "./components/Navbar";
 import Signup from "./pages/Signup";
 import Home from "./pages/Home";
@@ -7,6 +7,7 @@ import MechanicsList from "./pages/MechanicsList";
 import MechanicDetails from "./pages/MechanicDetails";
 import RecommendMechanic from "./pages/RecommendMechanic";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { PublicRoute } from "./components/PublicRoute";
 import NotFound from "./pages/NotFound";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,6 +19,8 @@ import { createUserDoc } from "./services/mechanicServices";
 import { AdminRoute } from "./components/AdminRoute";
 import { NotAuthorized } from "./components/NotAuthorized";
 import { LoadScript } from "@react-google-maps/api";
+import { Wrench } from "lucide-react";
+import { DiagnoseDialog } from "./components/DiagnoseDialog";
 function App() {
   const dispatch = useDispatch();
   useEffect(() => {
@@ -38,8 +41,16 @@ function App() {
 
   if (!isAuthReady) {
     return (
-      <div className="flex justify-center items-center h-screen">
-        <p className="text-2xl">Loading authentication status...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5 bg-background">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary shadow-[0_0_24px_oklch(0.67_0.12_38/0.5)]">
+          <Wrench className="h-5 w-5 text-primary-foreground" />
+        </div>
+
+        <div className="h-8 w-8 rounded-full border-2 border-border border-t-primary animate-spin" />
+
+        <p className="text-sm text-muted-foreground animate-pulse">
+          Checking auth…
+        </p>
       </div>
     );
   }
@@ -48,10 +59,25 @@ function App() {
     <>
       <LoadScript googleMapsApiKey={mapApi} libraries={["places"]}>
         <Navbar />
+        <DiagnoseDialog />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Signup />} />
+          <Route
+            path="/login"
+            element={
+              <PublicRoute>
+                <Login />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <PublicRoute>
+                <Signup />
+              </PublicRoute>
+            }
+          />
           <Route path="/mechanicslist" element={<MechanicsList />} />
           <Route path="/mechanic/:id" element={<MechanicDetails />} />
           <Route

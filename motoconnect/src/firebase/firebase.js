@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -18,4 +19,22 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-//every auth related firebase function well call will use auth obj. its like a link from our functions to the actual firebass app we created.
+// Firebase AI Logic
+export const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+export const diagnosisModel = getGenerativeModel(ai, {
+  model: "gemini-2.5-flash",
+  generationConfig: {
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: "object",
+      properties: {
+        diagnosis: { type: "string" },
+        severity: { type: "string", enum: ["low", "medium", "high"] },
+        suggestedServices: { type: "array", items: { type: "string" } },
+        urgentNote: { type: "string" },
+      },
+      required: ["diagnosis", "severity", "suggestedServices"],
+    },
+  },
+});
