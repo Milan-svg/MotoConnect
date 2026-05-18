@@ -82,26 +82,6 @@ function Home() {
             <Link to="/recommend">Add a Mechanic</Link>
           </Button>
         </div>
-
-        {/* feature badges */}
-        <div className="mt-20 flex flex-wrap justify-center gap-2">
-          {[
-            "Firebase Auth",
-            "Google Maps API",
-            "Admin Review System",
-            "Role-based Access",
-            "Fuzzy Search",
-            "AI Diagnosis",
-          ].map((feature) => (
-            <span
-              key={feature}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/6 px-3 py-1 text-xs text-white/55 backdrop-blur-sm"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-              {feature}
-            </span>
-          ))}
-        </div>
       </section>
     </main>
   );
